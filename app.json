@@ -100,7 +100,8 @@
           "androidMultiIntentFilters": [
             "image/*"
           ],
-          "iosShareExtensionName": "Save to Plik"
+          "iosShareExtensionName": "Save to Plik",
+          "iosAppGroupIdentifier": "group.com.mvq.plik.share"
         }
       ],
       "expo-sharing"
@@ -129,7 +130,7 @@
                   "bundleIdentifier": "com.mvq.plik.share-extension",
                   "entitlements": {
                     "com.apple.security.application-groups": [
-                      "group.com.mvq.plik"
+                      "group.com.mvq.plik.share"
                     ]
                   }
                 }
