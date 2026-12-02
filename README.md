@@ -1,56 +1,51 @@
-# Welcome to your Expo app 👋
+<p align="center">
+  <img src="design/logo/plik-app-icon.svg" width="96" alt="Plik app icon" />
+</p>
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+<h1 align="center">Plik</h1>
 
-## Get started
+<p align="center"><b>Your GCash and Maya screenshots, finally organised.</b></p>
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
+You know the drill. You pay someone, take a screenshot "for proof", and it disappears into your gallery
+between 400 memes, a blurry photo of a menu and 12 copies of the same QR code. Then someone asks
+"san na yung resibo?" and you're scrolling back to March.
 
-2. Start the app
+Plik fixes that. It finds your payment screenshots, reads them and turns them into tidy receipts you can
+actually search.
 
-   ```bash
-   npx expo start
-   ```
+## What it does
 
-In the output, you'll find options to open the app in a
+- **Finds your receipts for you.** It looks through your screenshots and picks out the payment ones:
+  GCash, Maya, bank transfers. Memes and chats are left alone.
+- **Reads them.** Amount, who you paid, date, ref no. and fee. You don't type anything.
+- **Search anything.** Type a name, an amount (`2500`), part of a ref no. or a month (`dec 2026`). Found.
+- **Save straight from GCash or Maya.** Tap Share → **Save to Plik**. Done before you even close the app.
+- **Calendar view.** Flip through your receipts month by month, or tap a day to see what you paid then.
+- **Names that make sense.** GCash shows "JU\*N D\*LA CR\*Z". Name him "Kuya Ben" once and every receipt,
+  old and new, says Kuya Ben.
+- **Folders.** Put rent, bills or Kuya Ben in their own folder. New payments to them go in automatically.
+  Plik even suggests folders for people you pay often.
+- **Send proof fast.** Open a receipt, tap **Send proof**, pick Messenger or Viber. No more digging.
+- **Monthly totals.** What you sent, spent (fees included) and received, plus who got most of your money.
+  It might hurt a little.
+- **No double counting.** Save the same receipt twice and Plik just ignores the second one.
+- **Gallery clean-up.** Once a receipt is safe in Plik, it offers to delete the original screenshot. Bye, clutter.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Is my data safe?
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Yes. It never leaves your phone. Plik reads screenshots on the phone itself: no account, no server, nothing
+uploaded. We couldn't look at your receipts even if we wanted to (we don't want to).
 
-## Get a fresh project
+## Good to know
 
-When you're ready, run:
+- **It's early.** Plik is a prototype, so some receipts might be read wrong. You can fix any amount by hand,
+  and it gets better with each update.
+- **No backup yet.** If you lose your phone, your receipts go with it. Backup is next on the list.
+- **Screenshots only in iCloud** (not saved on the phone) are skipped for now and tried again later.
 
-```bash
-npm run reset-project
-```
+## Why "Plik"?
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+It's short, it's easy to say, and the logo is a paperclip bent into a "p". Like clipping a receipt to your
+records, except you never lose the paper.
