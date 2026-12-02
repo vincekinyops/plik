@@ -13,6 +13,7 @@ import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { CalendarSheet } from '@/components/calendar';
 import { HeaderButton } from '@/components/header-button';
 import { Icon } from '@/components/icon';
+import { Logo } from '@/components/logo';
 import { ProgressBar } from '@/components/progress';
 import { DayHeading, ReceiptRow, byDay } from '@/components/receipt-row';
 import { showToast } from '@/components/toast';
@@ -171,7 +172,12 @@ export default function Vault() {
 
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <Stack.Screen options={{ headerRight: () => <HeaderButton icon="settings" label="Settings" onPress={() => router.push('/settings')} /> }} />
+      <Stack.Screen
+        options={{
+          headerTitle: () => <Logo word size={24} />,
+          headerRight: () => <HeaderButton icon="settings" label="Settings" onPress={() => router.push('/settings')} />,
+        }}
+      />
       <SectionList
         sections={sections}
         keyExtractor={(r) => String(r.id)}
