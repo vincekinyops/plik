@@ -42,7 +42,8 @@ uploaded. We couldn't look at your receipts even if we wanted to (we don't want 
 
 - **It's early.** Plik is a prototype, so some receipts might be read wrong. You can fix any amount by hand,
   and it gets better with each update.
-- **No backup yet.** If you lose your phone, your receipts go with it. Backup is next on the list.
+- **Backup.** Your receipts are saved with your phone's normal backup (iCloud Backup on iPhone), so a new
+  phone gets them back. There's no separate export yet. That's next on the list.
 - **Screenshots only in iCloud** (not saved on the phone) are skipped for now and tried again later.
 
 ## Why "Plik"?
