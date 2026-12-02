@@ -27,7 +27,7 @@ npx expo prebuild -p ios --clean   # then build from Xcode; set your Apple team 
 npx expo run:android               # phone plugged in, or an emulator
 ```
 
-Store builds: EAS project `@markinyopz/plik`, bundle id `com.mvq.plik` (never change it once uploaded).
+Store builds: EAS project `@markinyopz/plik`, bundle id `com.mvq.kmcplik`, Apple team 2VSRYG9UZ8 (paid). Never use 7PBF9Z9KT3 (free Personal Team: it can't publish and it grabbed the com.mvq.plik IDs).
 `npx eas-cli@latest build -p ios --profile production --auto-submit`. JS-only fixes: `eas update --channel production`.
 
 ## Rules

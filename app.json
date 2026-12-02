@@ -10,8 +10,8 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.mvq.plik",
-      "appleTeamId": "7PBF9Z9KT3",
+      "bundleIdentifier": "com.mvq.kmcplik",
+      "appleTeamId": "2VSRYG9UZ8",
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
@@ -43,7 +43,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.mvq.plik",
+      "package": "com.mvq.kmcplik",
       "permissions": [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -101,7 +101,7 @@
             "image/*"
           ],
           "iosShareExtensionName": "Save to Plik",
-          "iosAppGroupIdentifier": "group.com.mvq.plik.share"
+          "iosAppGroupIdentifier": "group.com.mvq.kmcplik"
         }
       ],
       "expo-sharing"
@@ -127,10 +127,10 @@
               "appExtensions": [
                 {
                   "targetName": "SavetoPlik",
-                  "bundleIdentifier": "com.mvq.plik.share-extension",
+                  "bundleIdentifier": "com.mvq.kmcplik.share-extension",
                   "entitlements": {
                     "com.apple.security.application-groups": [
-                      "group.com.mvq.plik.share"
+                      "group.com.mvq.kmcplik"
                     ]
                   }
                 }
