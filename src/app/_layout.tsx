@@ -5,6 +5,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationTheme } from
 import { StatusBar } from 'expo-status-bar';
 import { ShareIntentProvider } from 'expo-share-intent';
 import { Toaster } from '@/components/toast';
+import { UpdateGate, useUpdatePhase } from '@/lib/app-updates';
 import { useShareCapture } from '@/lib/capture';
 import { getDb } from '@/lib/db';
 import { startForegroundScans } from '@/lib/gallery';
@@ -12,11 +13,15 @@ import { ThemeProvider, useTheme } from '@/lib/theme';
 
 function Root() {
   const t = useTheme();
+  const update = useUpdatePhase();
   useShareCapture();
   useEffect(() => {
     getDb();
-    return startForegroundScans();
   }, []);
+  // Not while an update may restart the app.
+  useEffect(() => {
+    if (update === 'done') return startForegroundScans();
+  }, [update]);
 
   const base = t.dark ? DarkTheme : DefaultTheme;
   return (
@@ -45,6 +50,7 @@ function Root() {
         <Stack.Screen name="group-name" options={{ title: 'Folder name', presentation: 'modal' }} />
       </Stack>
       <Toaster />
+      <UpdateGate />
     </NavigationTheme>
   );
 }

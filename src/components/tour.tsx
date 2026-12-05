@@ -13,6 +13,7 @@ import { useFocusEffect } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { Button, Tap, Text, tabular } from '@/components/ui';
+import { useUpdatePhase } from '@/lib/app-updates';
 import { haptic } from '@/lib/haptics';
 import { setTipsSeen, tipsSeen, type TipSet } from '@/lib/tips';
 import { radius, space, useTheme } from '@/lib/theme';
@@ -37,9 +38,11 @@ const PAD = 6;
 const ARROW = 9;
 const EDGE = 16;
 
-/** Shows the `set` tips once, a moment after the screen is shown and `ready`. */
-export function useTips(set: TipSet, ready: boolean) {
+/** Shows the `set` tips once, a moment after the screen is shown and `ready` (and any app update is in). */
+export function useTips(set: TipSet, screenReady: boolean) {
   const [on, setOn] = useState(false);
+  const updated = useUpdatePhase() === 'done';
+  const ready = screenReady && updated;
   useFocusEffect(
     useCallback(() => {
       if (!ready || tipsSeen(set)) return;

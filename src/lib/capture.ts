@@ -49,6 +49,10 @@ async function importMany(items: { uri: string }[], source: 'share' | 'pick') {
   showToast(parts.filter(Boolean).join(' · '), saved ? 'success' : 'info');
 }
 
+/** Whether something was shared into Plik since it started (an update then waits, see app-updates.tsx). */
+let shared = false;
+export const shareReceived = () => shared;
+
 const asUri = (path: string) => (path.includes('://') ? path : `file://${path}`);
 
 /** Lives in the root layout: picks up images shared to the app, also when the share started the app. */
@@ -58,6 +62,7 @@ export function useShareCapture() {
 
   useEffect(() => {
     if (!hasShareIntent || busy.current) return;
+    shared = true;
     const images = (shareIntent.files ?? []).filter((f) => f.mimeType?.startsWith('image/'));
     busy.current = true;
     (async () => {
