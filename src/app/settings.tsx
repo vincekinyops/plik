@@ -4,14 +4,16 @@ import { Alert, Linking, ScrollView, View } from 'react-native';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { Logo } from '@/components/logo';
+import { showToast } from '@/components/toast';
 import { Group, IconTile, ListRow, Segmented, Text, tabular } from '@/components/ui';
 import { galleryAccess, type Access } from '@/lib/gallery';
 import { startScan } from '@/lib/scan-actions';
+import { resetTips } from '@/lib/tips';
 import { rereadAll, useReread } from '@/lib/vault';
 import { space, useAppearance, type Appearance, type TextSize } from '@/lib/theme';
 
 /** Icon tile colours, like the phone's own Settings. */
-const TINT = { appearance: '#5b5bd6', text: '#334eac', scan: '#0a84ff', all: '#2f9e44', photos: '#f08c00', groups: '#4a6fd1', privacy: '#2f9e44' };
+const TINT = { appearance: '#5b5bd6', text: '#334eac', scan: '#0a84ff', all: '#2f9e44', photos: '#f08c00', groups: '#4a6fd1', tips: '#5b5bd6', privacy: '#2f9e44' };
 
 const ACCESS_TEXT: Record<Access, string> = {
   all: 'Full access',
@@ -113,6 +115,17 @@ export default function Settings() {
 
       <Group inset={inset}>
         <ListRow icon="folder" tint={TINT.groups} title="Folders" onPress={() => router.push('/groups')} />
+        <ListRow
+          icon="info"
+          tint={TINT.tips}
+          title="Show tips again"
+          subtitle="Popups that point out the main buttons"
+          onPress={() => {
+            resetTips();
+            showToast('Tips will show on the main screen and on receipts', 'info');
+            router.back();
+          }}
+        />
       </Group>
 
       <Group header="Privacy" inset={inset}>

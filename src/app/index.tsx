@@ -4,8 +4,8 @@
  * month or a single day; the arrows step a month. Then Folders, search, and the receipts grouped by day.
  * Search looks through every month. The floating bar at the bottom scans the gallery or adds screenshots.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, RefreshControl, SectionList, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { Alert, Platform, RefreshControl, SectionList, StyleSheet, View, type ViewInstance } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Asset } from 'expo-media-library';
@@ -17,6 +17,7 @@ import { Logo } from '@/components/logo';
 import { ProgressBar } from '@/components/progress';
 import { DayHeading, ReceiptRow, byDay } from '@/components/receipt-row';
 import { showToast } from '@/components/toast';
+import { Tour, useTips, type Tip } from '@/components/tour';
 import { Button, Card, EmptyState, IconButton, IconTile, SearchField, Tap, Text, raised, tabular } from '@/components/ui';
 import { pickAndImport } from '@/lib/capture';
 import { cleanupCandidates, groupSuggestions, listGroups, listReceipts, markAssetsGone, onVaultChange, titleOf, type Receipt } from '@/lib/db';
@@ -67,6 +68,34 @@ export default function Vault() {
   const [groupInfo, setGroupInfo] = useState({ groups: 0, suggested: 0 });
   const [onboarded, setOnboardedState] = useState(isOnboarded);
   const [barHeight, setBarHeight] = useState(0);
+
+  // First visit: tips pointing at the main buttons. The scan card waits until they're done.
+  const scanRef = useRef<ViewInstance>(null);
+  const addRef = useRef<ViewInstance>(null);
+  const monthRef = useRef<ViewInstance>(null);
+  const searchRef = useRef<ViewInstance>(null);
+  const foldersRef = useRef<ViewInstance>(null);
+  const settingsRef = useRef<ViewInstance>(null);
+  const tips = useTips('home', receipts !== null);
+  const tour = useMemo<Tip[]>(
+    () => [
+      {
+        target: scanRef,
+        title: 'Scan your gallery',
+        text: 'Finds GCash and Maya receipts already in your Photos and reads them for you. Memes and chats are skipped.',
+      },
+      {
+        target: addRef,
+        title: 'Add one screenshot',
+        text: `Pick a screenshot yourself. Even faster: in GCash or Maya, tap Share, then ${Platform.OS === 'ios' ? 'Save to Plik' : 'Plik'}.`,
+      },
+      { target: monthRef, title: 'Change the month', text: 'Tap the month to jump to any month or day. The arrows go one month back or forward.' },
+      { target: searchRef, title: 'Search everything', text: 'Type a name, an amount like 2500, part of a ref no. or a month like dec 2026.' },
+      { target: foldersRef, title: 'Folders', text: 'Keep rent, bills or one person’s receipts together. New payments to them go in by themselves.' },
+      { target: settingsRef, title: 'Settings', text: 'Text size, dark mode, scanning old screenshots, and these tips again.' },
+    ],
+    [],
+  );
 
   const search = query.trim();
   const load = useCallback(async () => {
@@ -121,6 +150,7 @@ export default function Vault() {
   const header = (
     <View style={{ gap: space.lg, paddingBottom: space.xs }}>
       <Summary
+        monthRef={monthRef}
         month={month}
         day={day}
         latest={latest}
@@ -142,7 +172,7 @@ export default function Vault() {
         </Tap>
       ) : null}
 
-      {!search && !onboarded ? (
+      {!search && !onboarded && !tips.showing ? (
         <Card style={{ gap: space.md }}>
           <IconTile name="scan" color={t.primary} bg={t.primarySoft} size={44} />
           <Text style={{ color: t.text, fontSize: 18, fontWeight: '700' }}>Scan your gallery for GCash & Maya receipts?</Text>
@@ -162,9 +192,15 @@ export default function Vault() {
         </Card>
       ) : null}
 
-      {!search ? <GroupsCard groups={groupInfo.groups} suggested={groupInfo.suggested} /> : null}
+      {!search ? (
+        <View ref={foldersRef} collapsable={false}>
+          <GroupsCard groups={groupInfo.groups} suggested={groupInfo.suggested} />
+        </View>
+      ) : null}
 
-      <SearchField value={query} onChangeText={setQuery} placeholder="Search name, amount, ref no., folder" />
+      <View ref={searchRef} collapsable={false}>
+        <SearchField value={query} onChangeText={setQuery} placeholder="Search name, amount, ref no., folder" />
+      </View>
     </View>
   );
 
@@ -175,7 +211,11 @@ export default function Vault() {
       <Stack.Screen
         options={{
           headerTitle: () => <Logo word size={24} />,
-          headerRight: () => <HeaderButton icon="settings" label="Settings" onPress={() => router.push('/settings')} />,
+          headerRight: () => (
+            <View ref={settingsRef} collapsable={false}>
+              <HeaderButton icon="settings" label="Settings" onPress={() => router.push('/settings')} />
+            </View>
+          ),
         }}
       />
       <SectionList
@@ -236,22 +276,23 @@ export default function Vault() {
           {...(GLASS ? { glassEffectStyle: 'regular' as const } : {})}
           style={[styles.bar, t.scale >= 1.4 && { flexDirection: 'column' }, !GLASS && [raised(t), { backgroundColor: t.card }]]}
         >
-          <Button
-            title="Scan gallery"
-            icon="scan"
-            variant="secondary"
-            onPress={() => askScan(() => setOnboardedState(true))}
-            style={t.scale >= 1.4 ? undefined : { flex: 1 }}
-          />
-          <Button title="Add screenshot" icon="plus" onPress={() => pickAndImport().catch(() => {})} style={t.scale >= 1.4 ? undefined : { flex: 1.2 }} />
+          <View ref={scanRef} collapsable={false} style={t.scale >= 1.4 ? undefined : { flex: 1 }}>
+            <Button title="Scan gallery" icon="scan" variant="secondary" onPress={() => askScan(() => setOnboardedState(true))} />
+          </View>
+          <View ref={addRef} collapsable={false} style={t.scale >= 1.4 ? undefined : { flex: 1.2 }}>
+            <Button title="Add screenshot" icon="plus" onPress={() => pickAndImport().catch(() => {})} />
+          </View>
         </Bar>
       </View>
+
+      <Tour tips={tour} visible={tips.showing} onDone={tips.done} />
     </View>
   );
 }
 
 /** The month (or day, or search) on the brand gradient, with the date switcher. */
 function Summary({
+  monthRef,
   month,
   day,
   latest,
@@ -263,6 +304,7 @@ function Summary({
   onWholeMonth,
   onCleanup,
 }: {
+  monthRef: RefObject<ViewInstance | null>;
   month: string;
   day: string | null;
   latest: string;
@@ -290,7 +332,7 @@ function Summary({
           <Text style={{ color: onHero.text, fontSize: 17, fontWeight: '700' }}>All months</Text>
         </View>
       ) : (
-        <View style={styles.monthRow}>
+        <View ref={monthRef} collapsable={false} style={styles.monthRow}>
           <IconButton icon="back" label="Previous month" color={onHero.text} bg={onHero.glass} onPress={() => onMonth(shiftMonth(month, -1))} />
           <Tap accessibilityHint="Find a month or a day" onPress={onPick} style={styles.monthButton}>
             <Icon name="calendar" size={14} color={onHero.muted} />

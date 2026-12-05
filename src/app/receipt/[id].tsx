@@ -2,8 +2,8 @@
  * One receipt: the screenshot, Copy ref / Send proof, the details, and the user's corrections.
  * A name, category or group set here becomes the payee's rule (applied to their other and future receipts).
  */
-import { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import * as Clipboard from 'expo-clipboard';
@@ -11,6 +11,7 @@ import * as Sharing from 'expo-sharing';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/icon';
 import { showToast } from '@/components/toast';
+import { Tour, useTips, type Tip } from '@/components/tour';
 import { Button, Chips, DetailRow, EmptyState, Field, Group, Input, ListRow, Notice, Text, tabular } from '@/components/ui';
 import { CATEGORIES, getReceipt, listGroups, onVaultChange, setReceiptGroup, titleOf, updateReceipt, type GroupSummary, type Receipt } from '@/lib/db';
 import { formatRef, formatWhen, money, parsePesos, thisMonth } from '@/lib/format';
@@ -35,6 +36,41 @@ export default function ReceiptScreen() {
   const [note, setNote] = useState('');
   const [amount, setAmount] = useState('');
   const [saving, setSaving] = useState(false);
+
+  // First receipt opened: tips for Send proof, the name and the folder. The page scrolls to each one.
+  const scroll = useRef<ScrollViewInstance>(null);
+  const proofRef = useRef<ViewInstance>(null);
+  const nameRef = useRef<ViewInstance>(null);
+  const folderRef = useRef<ViewInstance>(null);
+  const formY = useRef(0);
+  const folderY = useRef(0);
+  const tips = useTips('receipt', !!r);
+  const tour = useMemo<Tip[]>(() => {
+    const scrollTo = (y: number) => scroll.current?.scrollTo({ y: Math.max(0, y - 160), animated: true });
+    return [
+      {
+        target: proofRef,
+        title: 'Send proof fast',
+        text: 'Send proof shares this receipt to Messenger, Viber or any app. Copy Ref # copies just the reference number.',
+      },
+      {
+        target: nameRef,
+        title: 'Give them a name',
+        text: 'GCash hides names like JU*N D*LA CR*Z. Type a name like Kuya Ben once and every receipt to them changes.',
+        prepare: () => scrollTo(formY.current),
+      },
+      {
+        target: folderRef,
+        title: 'Put them in a folder',
+        text: 'Pick a folder and every payment to them goes there, now and later. Tap Save changes when you’re done.',
+        prepare: () => scrollTo(formY.current + folderY.current),
+      },
+    ];
+  }, []);
+  const endTips = () => {
+    tips.done();
+    scroll.current?.scrollTo({ y: 0, animated: true });
+  };
 
   // Load, and reload after edits elsewhere (e.g. a rule from another receipt filled in this one's category).
   useEffect(() => {
@@ -151,6 +187,7 @@ export default function ReceiptScreen() {
     <KeyboardAvoidingView behavior={process.env.EXPO_OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ title: PROVIDER_NAMES[r.provider] }} />
       <ScrollView
+        ref={scroll}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: insets.bottom + space.xxl }}
@@ -168,7 +205,7 @@ export default function ReceiptScreen() {
           <Text style={{ color: t.muted, fontSize: 14 }}>{formatWhen(r.paid_at)}</Text>
         </View>
 
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <View ref={proofRef} collapsable={false} style={{ flexDirection: 'row', gap: space.sm }}>
           <Button title="Copy Ref #" icon="copy" variant="secondary" onPress={copyRef} disabled={!r.ref} style={{ flex: 1 }} />
           <Button title="Send proof" icon="share" onPress={sendProof} style={{ flex: 1 }} />
         </View>
@@ -187,19 +224,23 @@ export default function ReceiptScreen() {
           {r.fee ? <DetailRow icon="info" label="Fee" value={money(r.fee)} /> : null}
         </Group>
 
-        <View style={{ gap: space.lg }}>
-          <Field label="Your name for them" hint={r.counterparty ? `Shown instead of “${r.counterparty}”, on this and every payment to them.` : undefined}>
-            <Input value={name} onChangeText={setName} placeholder={r.counterparty ?? 'e.g. Kuya Ben, Landlady'} autoCapitalize="words" returnKeyType="done" />
-          </Field>
+        <View style={{ gap: space.lg }} onLayout={(e) => (formY.current = e.nativeEvent.layout.y)}>
+          <View ref={nameRef} collapsable={false}>
+            <Field label="Your name for them" hint={r.counterparty ? `Shown instead of “${r.counterparty}”, on this and every payment to them.` : undefined}>
+              <Input value={name} onChangeText={setName} placeholder={r.counterparty ?? 'e.g. Kuya Ben, Landlady'} autoCapitalize="words" returnKeyType="done" />
+            </Field>
+          </View>
           <Field label="Category">
             <Chips items={[...CATEGORIES]} selected={category ?? undefined} onPick={(c) => setCategory(c === category ? null : c)} />
           </Field>
-          <Field
-            label="Folder"
-            hint={r.payee_key ? `Every payment to ${titleOf(r)} goes in the folder, now and later.` : 'Only this receipt. The name on it could not be read.'}
-          >
-            <Chips items={[...groups.map((g) => g.name), NEW_GROUP]} selected={r.group_name ?? undefined} onPick={(g) => pickGroup(g).catch(() => {})} />
-          </Field>
+          <View ref={folderRef} collapsable={false} onLayout={(e) => (folderY.current = e.nativeEvent.layout.y)}>
+            <Field
+              label="Folder"
+              hint={r.payee_key ? `Every payment to ${titleOf(r)} goes in the folder, now and later.` : 'Only this receipt. The name on it could not be read.'}
+            >
+              <Chips items={[...groups.map((g) => g.name), NEW_GROUP]} selected={r.group_name ?? undefined} onPick={(g) => pickGroup(g).catch(() => {})} />
+            </Field>
+          </View>
           <Field label="Amount" hint="Fix it here if the screenshot was read wrong.">
             <Input value={amount} onChangeText={setAmount} keyboardType="decimal-pad" error={amountValue === null} style={tabular} />
           </Field>
@@ -232,6 +273,8 @@ export default function ReceiptScreen() {
 
         <Button title="Delete receipt" icon="trash" variant="danger" onPress={confirmDelete} />
       </ScrollView>
+
+      <Tour tips={tour} visible={tips.showing} onDone={endTips} />
 
       <Modal visible={zoom} animationType="fade" onRequestClose={() => setZoom(false)} statusBarTranslucent>
         <View style={{ flex: 1, backgroundColor: '#000' }}>
